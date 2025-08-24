@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Halo Editor</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>Halo Photo Editor</h1>
+
+    <!-- Upload Image -->
+    <input type="file" id="upload" accept="image/*">
+
+    <!-- Halo Color Options -->
+    <div class="colors">
+      <button class="color-btn" data-color="gold">Gold</button>
+      <button class="color-btn" data-color="white">White</button>
+      <button class="color-btn" data-color="deepskyblue">Blue</button>
+      <button class="color-btn" data-color="pink">Pink</button>
+    </div>
+
+    <!-- Canvas -->
+    <canvas id="canvas" width="600" height="600"></canvas>
+
+    <!-- Download -->
+    <button id="download">Download Image</button>
+  </div>
+
+  <script>
+    const canvas = new fabric.Canvas("canvas");
+    let halo;
+
+    // Upload image
+    document.getElementById("upload").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        alert("File must be less than 10MB");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (f) {
+        fabric.Image.fromURL(f.target.result, (img) => {
+          canvas.clear();
+          img.scaleToWidth(500);
+          canvas.add(img);
+          canvas.sendToBack(img);
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Add halo with chosen color
+    document.querySelectorAll(".color-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (halo) canvas.remove(halo);
+
+        const color = btn.dataset.color;
+        halo = new fabric.Ellipse({
+          left: 200,
+          top: 200,
+          rx: 120, // radius x
+          ry: 40,  // radius y (oval shape)
+          fill: "",
+          stroke: color,
+          strokeWidth: 15,
+          opacity: 0.8,
+          selectable: true,
+          hasControls: true,
+          hasBorders: true
+        });
+
+        // Add glow effect
+        halo.set("shadow", {
+          color: color,
+          blur: 40
+        });
+
+        canvas.add(halo);
+        canvas.setActiveObject(halo);
+      });
+    });
+
+    // Download final image
+    document.getElementById("download").addEventListener("click", () => {
+      const dataURL = canvas.toDataURL({
+        format: "png",
+        quality: 1
+      });
+      const link = document.createElement("a");
+      link.href = dataURL;
+      link.download = "halo-image.png";
+      link.click();
+    });
+  </script>
+</body>
+</html>
